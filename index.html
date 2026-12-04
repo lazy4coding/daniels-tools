@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Daniel's Tools</title>
+<link rel="icon" href="cabeza.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ECEAF8,#17101F);--ink:light-dark(#1A1024,#F3EEFB);--soft:light-dark(#6B5A80,#B9A8CF);--card:light-dark(#fff,#251A33);--line:light-dark(#120A1A,#05020A);--v:#7A3FC0;--sh:light-dark(#120A1A,#4A2A73)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;padding:20px;
+background-image:repeating-linear-gradient(115deg,transparent 0 46px,light-dark(#DCD2F4,#20162C) 46px 48px,transparent 48px 58px,light-dark(#DCD2F4,#20162C) 58px 59px)}
+.box{width:min(380px,100%);background:var(--card);border:3px solid var(--line);border-radius:24px;box-shadow:5px 5px 0 var(--sh);padding:26px 22px;text-align:center}
+img{width:120px;filter:drop-shadow(3px 3px 0 var(--line));animation:bob 4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes bob{50%{transform:rotate(-4deg) translateY(2px)}}
+h1{margin:6px 0 2px;font-size:34px;line-height:1.05;color:#fff;-webkit-text-stroke:2.5px var(--line);paint-order:stroke fill;text-shadow:3px 3px 0 var(--line)}
+h1 b{color:#B48AE8}
+p{margin:0 0 18px;color:var(--soft)}
+input[type=password]{width:100%;font:inherit;font-size:20px;text-align:center;letter-spacing:4px;padding:12px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+label{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0;color:var(--soft);font-size:15px}
+button{width:100%;font:inherit;font-weight:600;font-size:17px;min-height:50px;border:3px solid var(--line);border-radius:14px;background:var(--v);color:#fff;box-shadow:3px 3px 0 var(--sh);cursor:pointer}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button[disabled]{opacity:.6}
+#msg{min-height:24px;margin-top:12px;font-weight:600}
+.bad{color:#D9425A}
+@media(prefers-reduced-motion:reduce){img{animation:none}}
+</style>
+</head>
+<body>
+<form class="box" id="f" autocomplete="off">
+  <img src="mascota.png" alt="">
+  <h1>Daniel's <b>Tools</b></h1>
+  <p>Ingresá la contraseña para entrar</p>
+  <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" aria-label="Contraseña" required>
+  <label><input type="checkbox" id="rem" checked> Recordarme en este dispositivo</label>
+  <button id="go">Entrar</button>
+  <div id="msg" role="status"></div>
+</form>
+<script>
+{
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const msg=(t,bad)=>{const m=document.getElementById('msg');m.textContent=t;m.className=bad?'bad':''};
+let encP=fetch('app.enc.json',{cache:'no-cache'}).then(r=>r.json());
+async function open(key,remember){
+  const e=await encP;
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(e.iv)},key,b64(e.data));
+  const p=JSON.parse(new TextDecoder().decode(pt));
+  if(remember){try{const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));localStorage.setItem('dt-key',btoa(String.fromCharCode(...raw)))}catch(_){}}
+  window.__DT_LOGOS=p.logos;
+  document.open();document.write(p.html);document.close();
+}
+async function derive(pw){const e=await encP;
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(e.salt),iterations:e.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt'])}
+document.getElementById('f').addEventListener('submit',async ev=>{ev.preventDefault();
+  const pw=document.getElementById('pw').value,btn=document.getElementById('go');btn.disabled=true;msg('Abriendo…');
+  try{const key=await derive(pw);await open(key,document.getElementById('rem').checked)}catch(err){btn.disabled=false;msg('Contraseña incorrecta',true);document.getElementById('pw').select()}
+});
+(async()=>{try{const k=localStorage.getItem('dt-key');if(!k)return;msg('Entrando…');
+  const key=await crypto.subtle.importKey('raw',b64(k),{name:'AES-GCM'},true,['decrypt']);await open(key)}catch(e){try{localStorage.removeItem('dt-key')}catch(_){}msg('')}})();
+}
+</script>
+</body>
+</html>
