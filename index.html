@@ -13,7 +13,7 @@
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;padding:20px;
 background-image:repeating-linear-gradient(115deg,transparent 0 46px,light-dark(#DCD2F4,#20162C) 46px 48px,transparent 48px 58px,light-dark(#DCD2F4,#20162C) 58px 59px)}
 .box{width:min(380px,100%);background:var(--card);border:3px solid var(--line);border-radius:24px;box-shadow:5px 5px 0 var(--sh);padding:26px 22px;text-align:center}
-img{width:120px;filter:drop-shadow(3px 3px 0 var(--line));animation:bob 4s ease-in-out infinite;transform-origin:50% 90%}
+.masc{width:120px;filter:drop-shadow(3px 3px 0 var(--line));animation:bob 4s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes bob{50%{transform:rotate(-4deg) translateY(2px)}}
 h1{margin:6px 0 2px;font-size:34px;line-height:1.05;color:#fff;-webkit-text-stroke:2.5px var(--line);paint-order:stroke fill;text-shadow:3px 3px 0 var(--line)}
 h1 b{color:#B48AE8}
@@ -25,18 +25,21 @@ button:active{transform:translate(3px,3px);box-shadow:none}
 button[disabled]{opacity:.6}
 #msg{min-height:24px;margin-top:12px;font-weight:600}
 .bad{color:#D9425A}
-@media(prefers-reduced-motion:reduce){img{animation:none}}
+@media(prefers-reduced-motion:reduce){.masc{animation:none}}
+.by{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:5px 14px 5px 8px;border:2.5px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;text-decoration:none;box-shadow:2px 2px 0 var(--sh)}
+.by img{height:26px;width:auto}
 </style>
 </head>
 <body>
 <form class="box" id="f" autocomplete="off">
-  <img src="mascota.png" alt="">
+  <img class="masc" src="mascota.png" alt="">
   <h1>Daniel's <b>Tools</b></h1>
   <p>Ingresá la contraseña para entrar</p>
   <input type="password" id="pw" inputmode="numeric" autocomplete="current-password" aria-label="Contraseña" required>
   <label><input type="checkbox" id="rem" checked> Recordarme en este dispositivo</label>
   <button id="go">Entrar</button>
   <div id="msg" role="status"></div>
+  <a class="by" href="https://github.com/lazy4coding" target="_blank" rel="noopener"><img src="cabeza.png" alt="">lazy4coding</a>
 </form>
 <script>
 {
